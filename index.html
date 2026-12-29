@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>HandMount Legacy</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0a0a0a;color:#fff}
+header{padding:22px;border-bottom:3px solid #e10600;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:34px;letter-spacing:1px}h1 span{color:#e10600}.sub{color:#bbb}
+main{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:#151515;border:1px solid #333;border-radius:14px;padding:18px}
+label{display:block;margin:14px 0 6px;color:#ddd}input[type=range]{width:100%;accent-color:#e10600}
+select,button{background:#222;color:#fff;border:1px solid #555;border-radius:9px;padding:11px 14px;font-size:16px;cursor:pointer}
+button.red{background:#e10600;border-color:#e10600;font-weight:bold}button.on{border-color:#e10600;color:#ff5a4d}
+.big{font-size:30px;font-weight:bold}.red{color:#ff3b2f}.muted{color:#aaa;line-height:1.5}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:9px;text-align:left}
+svg{width:100%;height:auto;background:#0d0d0d;border:1px solid #333;border-radius:12px}
+footer{text-align:center;color:#888;padding:22px}.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+pre{background:#000;border:1px solid #333;padding:14px;overflow:auto;border-radius:10px;color:#9f9}
+</style></head>
+<body><header><div><h1>HandMount <span>Legacy</span></h1><div class="sub">3D printable hand / phone / controller mount — two models</div></div><div class="red"><b>LEGACY</b></div></header>
+<main><section class="card"><h2>Choose model</h2><div class="row">
+<button id="mTable" class="on">ON TABLE stand</button><button id="mAbove">ABOVE TABLE arm</button></div>
+<label>Hand width <b id="hwV"></b> mm</label><input id="hw" type="range" min="70" max="120" value="90">
+<label>Phone width <b id="pwV"></b> mm</label><input id="pw" type="range" min="60" max="95" value="76">
+<label>Controller width <b id="cwV"></b> mm</label><input id="cw" type="range" min="130" max="190" value="160">
+<label>Mount height <b id="mhV"></b> mm</label><input id="mh" type="range" min="60" max="260" value="130">
+<div class="row"><button class="red" id="dl">DOWNLOAD STL</button></div>
+<p class="muted">Real STL file. Open in Bambu Studio / PrusaSlicer / Cura, then print.</p></section>
+<section class="card"><h2>Preview</h2><svg viewBox="0 0 400 300">
+<line x1="20" y1="260" x2="380" y2="260" stroke="#fff" stroke-width="5"/>
+<rect id="base" x="110" y="244" width="180" height="16" fill="#e10600"/>
+<rect id="post" x="192" y="130" width="16" height="116" fill="#fff"/>
+<rect id="arm" x="192" y="118" width="0" height="14" fill="#fff"/>
+<rect id="cradle" x="120" y="92" width="160" height="28" rx="10" fill="none" stroke="#e10600" stroke-width="6"/>
+<text x="200" y="290" fill="#aaa" text-anchor="middle">TABLE</text></svg>
+<p id="info" class="big"></p></section>
+<section class="card"><h2>Print settings</h2><table>
+<tr><td>Material</td><td>PLA / PETG</td></tr><tr><td>Layer</td><td>0.20 mm</td></tr>
+<tr><td>Walls</td><td>4</td></tr><tr><td>Infill</td><td>35% gyroid</td></tr>
+<tr><td>Supports</td><td>Tree, only cradle</td></tr></table></section>
+<section class="card"><h2>Blender edit</h2><p class="muted">1. Open Blender. 2. File, Import, STL. 3. Pick the downloaded file.
+4. Press S to scale, G to move. 5. File, Export, STL. Print the new file.</p></section></main><footer>Built for learning. Professional legacy style.</footer>
+<script>function tri(a,b,c){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);
+const f=p=>p.map(x=>x.toFixed(2)).join(' ');
+return ` facet normal ${f(n)}\n  outer loop\n   vertex ${f(a)}\n   vertex ${f(b)}\n   vertex ${f(c)}\n  endloop\n endfacet\n`;}
+function box(x,y,z,w,d,h){const p=[[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z],[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]];
+const F=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[2,3,7],[2,7,6],[1,2,6],[1,6,5],[3,0,4],[3,4,7]];
+return F.map(f=>tri(p[f[0]],p[f[1]],p[f[2]])).join('');}
+function downloadSTL(name,body){const s='solid '+name+'\n'+body+'endsolid '+name+'\n';
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'model/stl'}));a.download=name+'.stl';a.click();}
+let model='table';const $=id=>document.getElementById(id);
+function upd(){['hw','pw','cw','mh'].forEach(i=>$(i+'V').textContent=$(i).value);
+const cw=+$('cw').value,mh=+$('mh').value;
+$('cradle').setAttribute('width',cw);$('cradle').setAttribute('x',200-cw/2);
+$('post').setAttribute('height',mh*0.55);$('post').setAttribute('y',246-mh*0.55);
+$('arm').setAttribute('width',model==='above'?130:0);
+$('info').textContent=(model==='table'?'On-table stand':'Above-table arm')+' · cradle '+cw+' mm';}
+$('mTable').onclick=()=>{model='table';$('mTable').classList.add('on');$('mAbove').classList.remove('on');upd();};
+$('mAbove').onclick=()=>{model='above';$('mAbove').classList.add('on');$('mTable').classList.remove('on');upd();};
+document.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();
+$('dl').onclick=()=>{const cw=+$('cw').value,pw=+$('pw').value,mh=+$('mh').value;let b='';
+b+=box(-cw/2,-45,0,cw,90,8);                       // base
+b+=box(-8,-8,8,16,16,mh);                          // post
+if(model==='above')b+=box(-8,-8,8+mh,150,16,12);   // arm
+const cx=model==='above'?90:0;
+b+=box(cx-cw/2,-30,8+mh,cw,60,8);                  // cradle plate
+b+=box(cx-cw/2,-30,16+mh,8,60,26);b+=box(cx+cw/2-8,-30,16+mh,8,60,26); // side lips
+b+=box(cx-pw/2,22,16+mh,pw,8,34);                  // phone back lip
+downloadSTL('handmount-'+model,b);};</script></body></html>
